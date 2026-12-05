@@ -8,6 +8,7 @@ import '../widgets/loadingWidget.dart';
 import '../widgets/errorStateWidget.dart';
 import '../widgets/swipeCardStackWidget.dart';
 import '../widgets/animatedHeartWidget.dart';
+import '../widgets/animatedXWidget.dart';
 
 class CatListView extends StatefulWidget {
   const CatListView({super.key});
@@ -18,6 +19,7 @@ class CatListView extends StatefulWidget {
 
 class _CatListViewState extends State<CatListView> {
   int _burst = 0; // each increase plays the heart animation once
+  int _skipBurst = 0; // each increase plays the X animation once
 
   @override
   void initState() {
@@ -63,6 +65,7 @@ class _CatListViewState extends State<CatListView> {
         onSkip: (cat) {
           HapticFeedback.lightImpact();
           vm.skip(cat.id);
+          setState(() => _skipBurst++); // play the X animation
         },
         onTap: (cat) {}, // detail screen comes next
       );
@@ -73,9 +76,12 @@ class _CatListViewState extends State<CatListView> {
       body: Stack(
         children: [
           body,
-          // Hearts float over everything and ignore touches.
+          // Animations float over everything and ignore touches.
           Positioned.fill(
             child: IgnorePointer(child: AnimatedHeartWidget(trigger: _burst)),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(child: AnimatedXWidget(trigger: _skipBurst)),
           ),
         ],
       ),
