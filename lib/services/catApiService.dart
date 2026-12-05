@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import '../models/CatModel.dart';
+import '../models/catModel.dart';
 
 /// Top-level so compute() can run it in a background isolate.
 List<CatModel> parseBreeds(String body) {

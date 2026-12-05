@@ -1,4 +1,4 @@
-import '../models/CatModel.dart';
+import '../models/catModel.dart';
 import '../services/catApiService.dart';
 
 abstract class CatRepository {
@@ -8,7 +8,7 @@ abstract class CatRepository {
 class CatApiRepository implements CatRepository {
   final CatApiService _api;
   CatApiRepository(this._api);
-
+ 
   @override
   Future<List<CatModel>> getBreeds() => _api.getBreeds();
 }
