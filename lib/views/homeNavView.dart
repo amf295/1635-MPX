@@ -4,14 +4,14 @@ import '../viewModels/favoritesVM.dart';
 import 'catListView.dart';
 import 'favoritesView.dart';
 
-class HomeShellView extends StatefulWidget {
-  const HomeShellView({super.key});
+class HomeNavView extends StatefulWidget {
+  const HomeNavView({super.key});
 
   @override
-  State<HomeShellView> createState() => _HomeShellViewState();
+  State<HomeNavView> createState() => _HomeNavViewState();
 }
 
-class _HomeShellViewState extends State<HomeShellView> {
+class _HomeNavViewState extends State<HomeNavView> {
   int _index = 0;
 
   @override

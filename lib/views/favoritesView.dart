@@ -6,6 +6,7 @@ import '../viewModels/favoritesVM.dart';
 import '../widgets/loadingWidget.dart';
 import '../widgets/emptyStateWidget.dart';
 import '../widgets/catTileWidget.dart';
+import 'catDetailView.dart';
 
 class FavoritesView extends StatelessWidget {
   const FavoritesView({super.key});
@@ -22,7 +23,8 @@ class FavoritesView extends StatelessWidget {
     if (!favs.loaded || listState.status == LoadStatus.loading) {
       body = const LoadingWidget();
     } else if (saved.isEmpty) {
-      body = const EmptyStateWidget(message: 'No favorites yet. Swipe right on a cat!');
+      body = const EmptyStateWidget(
+          message: 'No favorites yet. Swipe right on a cat!');
     } else {
       body = ListView.separated(
         itemCount: saved.length,
@@ -30,14 +32,24 @@ class FavoritesView extends StatelessWidget {
         itemBuilder: (_, i) => CatTileWidget(
           cat: saved[i],
           isFavorite: true,
-          onTap: () {},
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => CatDetailView(cat: saved[i]),
+            ),
+          ),
           onFavorite: () => favs.toggle(saved[i].id),
         ),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Favorites')),
+      appBar: AppBar(
+        title: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [Icon(Icons.favorite), SizedBox(width: 8), Text('Favorites')],
+        ),
+      ),
       body: body,
     );
   }

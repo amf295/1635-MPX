@@ -34,7 +34,9 @@ class _CatListViewState extends State<CatListView> {
     final s = vm.state;
 
     // The deck is every visible cat you haven't already liked.
-    final deck = s.visibleCats.where((c) => !favs.isFavorite(c.id)).toList();
+    final deck = s.visibleCats
+      .where((c) => c.imageUrl != null && !favs.isFavorite(c.id))
+      .toList();
 
     Widget body;
     if (s.status == LoadStatus.loading) {
