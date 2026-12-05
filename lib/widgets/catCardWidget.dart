@@ -1,10 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import '../models/catModel.dart';
 
 class CatCardWidget extends StatelessWidget {
   final CatModel cat;
   final double likeOpacity; // 0 to 1
-  final double nopeOpacity; // 0 to 1
+  final double nopeOpacity; // 0 to 1, also controls how gray the photo is
 
   const CatCardWidget({
     super.key,
@@ -13,9 +14,47 @@ class CatCardWidget extends StatelessWidget {
     this.nopeOpacity = 0,
   });
 
+  /// 0 = normal color, 1 = fully black and white.
+  static ColorFilter _grayFilter(double t) {
+    const identity = <double>[
+      1, 0, 0, 0, 0,
+      0, 1, 0, 0, 0,
+      0, 0, 1, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
+    const gray = <double>[
+      0.2126, 0.7152, 0.0722, 0, 0,
+      0.2126, 0.7152, 0.0722, 0, 0,
+      0.2126, 0.7152, 0.0722, 0, 0,
+      0, 0, 0, 1, 0,
+    ];
+    final m = List<double>.generate(
+        20, (i) => identity[i] + (gray[i] - identity[i]) * t);
+    return ColorFilter.matrix(m);
+  }
+
   @override
   Widget build(BuildContext context) {
     const placeholder = Center(child: Icon(Icons.pets, size: 64));
+    final double gray =
+        nopeOpacity.isFinite ? nopeOpacity.clamp(0.0, 1.0).toDouble() : 0.0;
+
+    Widget photo = cat.imageUrl != null
+        ? Image.network(
+            cat.imageUrl!,
+            fit: BoxFit.cover,
+            webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+            errorBuilder: (_, __, ___) => placeholder,
+            loadingBuilder: (_, child, progress) => progress == null
+                ? child
+                : const Center(child: CircularProgressIndicator()),
+          )
+        : placeholder;
+
+    if (gray > 0) {
+      photo = ColorFiltered(colorFilter: _grayFilter(gray), child: photo);
+    }
+
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 6,
@@ -23,18 +62,17 @@ class CatCardWidget extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          if (cat.imageUrl != null)
-            Image.network(
-              cat.imageUrl!,
-              fit: BoxFit.cover,
-              webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
-              errorBuilder: (_, __, ___) => placeholder,
-              loadingBuilder: (_, child, progress) => progress == null
-                  ? child
-                  : const Center(child: CircularProgressIndicator()),
-            )
-          else
-            placeholder,
+          photo,
+          // Chrome draws the photo as a browser <img>, which Flutter filters
+          // can't touch, so on web we also fade a gray wash over the photo.
+          if (kIsWeb && gray > 0)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: Color.fromRGBO(128, 128, 128, 0.7 * gray),
+                ),
+              ),
+            ),
           // Dark gradient so the text is readable on any photo.
           Positioned(
             left: 0,
@@ -85,7 +123,7 @@ class _Stamp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Opacity(
-        opacity: opacity,
+        opacity: opacity.clamp(0.0, 1.0).toDouble(),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(

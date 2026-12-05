@@ -7,6 +7,7 @@ import '../viewModels/favoritesVM.dart';
 import '../widgets/loadingWidget.dart';
 import '../widgets/errorStateWidget.dart';
 import '../widgets/swipeCardStackWidget.dart';
+import '../widgets/animatedHeartWidget.dart';
 
 class CatListView extends StatefulWidget {
   const CatListView({super.key});
@@ -16,12 +17,7 @@ class CatListView extends StatefulWidget {
 }
 
 class _CatListViewState extends State<CatListView> {
-  static const _filters = {
-    'hypoallergenic': 'Hypoallergenic',
-    'indoor': 'Indoor',
-    'childFriendly': 'Child friendly',
-    'lowShedding': 'Low shedding',
-  };
+  int _burst = 0; // each increase plays the heart animation once
 
   @override
   void initState() {
@@ -52,7 +48,8 @@ class _CatListViewState extends State<CatListView> {
           const Text("You're out of cats!"),
           const SizedBox(height: 12),
           FilledButton(
-              onPressed: vm.resetSkipped, child: const Text('Bring back skipped cats')),
+              onPressed: vm.resetSkipped,
+              child: const Text('Bring back skipped cats')),
         ]),
       );
     } else {
@@ -61,6 +58,7 @@ class _CatListViewState extends State<CatListView> {
         onLike: (cat) {
           HapticFeedback.mediumImpact();
           favs.toggle(cat.id);
+          setState(() => _burst++); // play the heart animation
         },
         onSkip: (cat) {
           HapticFeedback.lightImpact();
@@ -70,33 +68,15 @@ class _CatListViewState extends State<CatListView> {
       );
     }
 
-    final showFilters =
-        s.status == LoadStatus.success || s.status == LoadStatus.empty;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Purrfect Match')),
-      body: Column(
+      body: Stack(
         children: [
-          if (showFilters)
-            SizedBox(
-              height: 52,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                children: [
-                  for (final e in _filters.entries)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                      child: FilterChip(
-                        label: Text(e.value),
-                        selected: s.activeFilters.contains(e.key),
-                        onSelected: (_) => vm.toggleFilter(e.key),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          Expanded(child: body),
+          body,
+          // Hearts float over everything and ignore touches.
+          Positioned.fill(
+            child: IgnorePointer(child: AnimatedHeartWidget(trigger: _burst)),
+          ),
         ],
       ),
     );
