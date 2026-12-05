@@ -27,6 +27,7 @@ class CatCardWidget extends StatelessWidget {
             Image.network(
               cat.imageUrl!,
               fit: BoxFit.cover,
+              webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
               errorBuilder: (_, __, ___) => placeholder,
               loadingBuilder: (_, child, progress) => progress == null
                   ? child
