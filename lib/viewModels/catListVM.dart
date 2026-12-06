@@ -30,9 +30,10 @@ class CatListVM extends ChangeNotifier {
         cats: List.unmodifiable(cats),
       ));
     } catch (e) {
+      debugPrint('load failed: $e');
       _emit(_state.copyWith(
         status: LoadStatus.error,
-        errorMessage: e.toString(),
+        errorMessage: 'Could not load cats. Check your connection and try again.',
       ));
     }
   }

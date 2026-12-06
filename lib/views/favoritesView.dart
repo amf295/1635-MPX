@@ -4,6 +4,7 @@ import '../viewModels/catListVM.dart';
 import '../viewModels/catListState.dart';
 import '../viewModels/favoritesVM.dart';
 import '../widgets/loadingWidget.dart';
+import '../widgets/errorStateWidget.dart';
 import '../widgets/emptyStateWidget.dart';
 import '../widgets/catTileWidget.dart';
 import 'catDetailView.dart';
@@ -14,7 +15,8 @@ class FavoritesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final favs = context.watch<FavoritesVM>();
-    final listState = context.watch<CatListVM>().state;
+    final catVm = context.watch<CatListVM>();
+    final listState = catVm.state;
 
     final saved =
         listState.cats.where((c) => favs.ids.contains(c.id)).toList();
@@ -22,6 +24,11 @@ class FavoritesView extends StatelessWidget {
     Widget body;
     if (!favs.loaded || listState.status == LoadStatus.loading) {
       body = const LoadingWidget();
+    } else if (listState.status == LoadStatus.error) {
+      body = ErrorStateWidget(
+        message: listState.errorMessage ?? 'Unknown error',
+        onRetry: catVm.load,
+      );
     } else if (saved.isEmpty) {
       body = const EmptyStateWidget(
           message: 'No favorites yet. Swipe right on a cat!');
