@@ -1,11 +1,14 @@
-# mpx_cat
+# Purrfect Match
 
 ## App Pitch
 Purrfect Match is a Tinder-style Flutter app for cat lovers! You can swipe through real cat breeds from TheCatAPI. Swipe right to save a breed to your favorites or swipe left to skip it. You can look at your favorite cat breeds by going to the favorites page and clicking any of your favorite cats to see its photo, origin, lifespan, weight, traits, and description. Favorites are saved on the device and are still there the next time you open the app.
 
 ## GIFs
+### Swiping a card (gesture)
 ![Swiping a card (gesture)](docs/screenshots/gesture.gif)
+### Clicking no (animation)
 ![Clicking no (animation)](docs/screenshots/xAnimation.gif)
+### Clicking yes (animation)
 ![Clicking yes (animation)](docs/screenshots/heartAnimation.gif)
 
 ## API Used
@@ -55,12 +58,6 @@ flutter run -d "iPhone 17" --dart-define-from-file=env.json
 # Chrome
 flutter run -d chrome --dart-define-from-file=env.json
 ```
-
-In VS Code you can pick a device in the bottom-right corner and press **F5**. `.vscode/launch.json` passes the key automatically.
-
-> Running without `--dart-define-from-file=env.json` sends no key, so the app shows its error state. That is also an easy way to see the error screen.
-
-> On Chrome, the CORS rules for the cat photos are handled with `webHtmlElementStrategy: WebHtmlElementStrategy.prefer`. The black-and-white swipe effect is a gray overlay on web and a true grayscale filter on iOS and Android.
 
 ### 4. Run the tests
 

@@ -38,16 +38,10 @@ class CatListVM extends ChangeNotifier {
     }
   }
 
-  void setQuery(String q) => _emit(_state.copyWith(query: q));
-
-  void toggleFilter(String filter) {
-    final next = Set<String>.of(_state.activeFilters);
-    if (!next.remove(filter)) next.add(filter);
-    _emit(_state.copyWith(activeFilters: Set.unmodifiable(next)));
-  }
-
   void skip(String id) {
-    _emit(_state.copyWith(skippedIds: {..._state.skippedIds, id}));
+    _emit(_state.copyWith(
+      skippedIds: Set.unmodifiable({..._state.skippedIds, id}),
+    ));
   }
 
   void resetSkipped() => _emit(_state.copyWith(skippedIds: const {}));

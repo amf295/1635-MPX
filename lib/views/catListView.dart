@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../viewModels/catListVM.dart';
 import '../viewModels/catListState.dart';
@@ -9,6 +8,8 @@ import '../widgets/errorStateWidget.dart';
 import '../widgets/swipeCardStackWidget.dart';
 import '../widgets/animatedHeartWidget.dart';
 import '../widgets/animatedXWidget.dart';
+import 'catDetailView.dart';
+import 'package:flutter/services.dart';
 
 class CatListView extends StatefulWidget {
   const CatListView({super.key});
@@ -34,9 +35,7 @@ class _CatListViewState extends State<CatListView> {
     final s = vm.state;
 
     // The deck is every visible cat you haven't already liked.
-    final deck = s.visibleCats
-      .where((c) => c.imageUrl != null && !favs.isFavorite(c.id))
-      .toList();
+    final deck = s.deckFor(favs.ids);
 
     Widget body;
     if (s.status == LoadStatus.loading) {
@@ -69,7 +68,10 @@ class _CatListViewState extends State<CatListView> {
           vm.skip(cat.id);
           setState(() => _skipBurst++); // play the X animation
         },
-        onTap: (cat) {}, // detail screen comes next
+        onTap: (cat) => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => CatDetailView(cat: cat)),
+        ),
       );
     }
 
